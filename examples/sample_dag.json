@@ -1,0 +1,37 @@
+{
+  "name": "anitya-parallel-audit-pipeline",
+  "nodes": [
+    {
+      "id": "fanout_syntax_check",
+      "command": "python3 -m py_compile agent_workflow_kit/*.py",
+      "depends_on": [],
+      "timeout_seconds": 30,
+      "retries": 0
+    },
+    {
+      "id": "fanout_unit_tests",
+      "command": "python3 -m unittest discover -s tests -v",
+      "depends_on": [],
+      "timeout_seconds": 60,
+      "retries": 1
+    },
+    {
+      "id": "fanout_context_hash",
+      "command": "python3 -m agent_workflow_kit context-pack --root . --budget 12000 --out /tmp/awk_sample_pack.md",
+      "depends_on": [],
+      "timeout_seconds": 30,
+      "retries": 0
+    },
+    {
+      "id": "fanin_summary",
+      "command": "python3 -c 'import os; print(\"ALL_GATES_GREEN bytes=\", os.path.getsize(\"/tmp/awk_sample_pack.md\"))'",
+      "depends_on": [
+        "fanout_syntax_check",
+        "fanout_unit_tests",
+        "fanout_context_hash"
+      ],
+      "timeout_seconds": 15,
+      "retries": 0
+    }
+  ]
+}
